@@ -19,6 +19,14 @@ export function expectExportsMessage(panels: Panels, message: string) {
   ).toHaveTextContent(new RegExp(`^${message}$`));
 }
 
+/** nothing but the loading message is displayed */
+export function expectLoading(panels: Panels) {
+  for (const [name, panel] of bothPanels(panels)) {
+    expect(panel.querySelector("#mdx-loading"), name).toBeInTheDocument();
+    expect(panel, name).toHaveTextContent(/^Loading the article\.\.\.$/);
+  }
+}
+
 export function expectNoError(panels: Panels) {
   for (const [name, panel] of bothPanels(panels)) {
     expect(panel.querySelector("#mdx-error"), name).toBeNull();

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { renderToReadableStream } from "react-dom/server";
 import { prerender } from "react-dom/static";
 
 /**
@@ -15,7 +16,24 @@ export async function renderPanels(page: ReactNode) {
     },
   });
 
-  document.body.innerHTML = await new Response(prelude).text();
+  return getPanels(await new Response(prelude).text());
+}
+
+/** Returns the panels as they are streamed first, before the content is ready. */
+export async function renderLoadingPanels(page: ReactNode) {
+  const stream = await renderToReadableStream(page, {
+    onError() {}, // the rest of the stream is cancelled on purpose
+  });
+
+  const reader = stream.getReader();
+  const { value } = await reader.read();
+  await reader.cancel();
+
+  return getPanels(new TextDecoder().decode(value));
+}
+
+function getPanels(html: string) {
+  document.body.innerHTML = html;
 
   const panels = document.querySelectorAll<HTMLElement>(
     "table.result > tbody > tr > td",
@@ -28,4 +46,4 @@ export async function renderPanels(page: ReactNode) {
   return { evaluate: panels[0], mdxRemote: panels[1] };
 }
 
-export type Panels = Awaited<ReturnType<typeof renderPanels>>;
+export type Panels = ReturnType<typeof getPanels>;

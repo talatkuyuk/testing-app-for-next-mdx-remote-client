@@ -128,3 +128,9 @@ export function expectImportError(panels: Panels, moduleName: string) {
     ).toBeInTheDocument();
   }
 }
+
+export function expectErrorMessage(panels: Panels, message: string) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
+    expect(panel.querySelector("#mdx-error")?.textContent, name).toBe(message);
+  }
+}

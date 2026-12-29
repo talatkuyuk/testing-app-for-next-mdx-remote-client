@@ -1,6 +1,6 @@
 import { waitFor } from "@testing-library/react";
 import { NextRequest } from "next/server";
-import { beforeEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import { GET } from "@/app/api/data/route";
 import TestPage from "@/pages/static-blog/test-full-client";
@@ -10,6 +10,7 @@ import {
   expectExportsMessage,
   expectLoading,
   expectNoBar,
+  expectErrorMessage,
   expectNoError,
 } from "../helpers/expectPanels";
 import { renderPage } from "../helpers/renderPage";
@@ -23,10 +24,21 @@ vi.mock("next/navigation", () => ({
 }));
 
 /** Renders the page, which fetches and compiles the source in useEffect. */
-async function renderFullClient(slug: string) {
-  navigation.searchParams = new URLSearchParams({ slug });
+async function renderFullClient(slug?: string) {
+  navigation.searchParams = new URLSearchParams(slug && { slug });
+
+  // the response is held until the loading state is checked
+  const { promise: loadingChecked, resolve: release } =
+    Promise.withResolvers<void>();
+
+  // the requests are responded by the actual API route, without a server
+  vi.stubGlobal("fetch", async (url: URL) => {
+    await loadingChecked;
+    return GET(new NextRequest(url));
+  });
 
   expectLoading(await renderPage(TestPage, {}));
+  release();
 
   await waitFor(
     () => expect(document.querySelector("#mdx-loading")).toBeNull(),
@@ -35,11 +47,6 @@ async function renderFullClient(slug: string) {
 
   return getPanels();
 }
-
-beforeEach(() => {
-  // the requests are responded by the actual API route, without a server
-  vi.stubGlobal("fetch", (url: URL) => GET(new NextRequest(url)));
-});
 
 test("test-full-client: test-basic-mdx is compiled on the client after loading", async () => {
   const panels = await renderFullClient("test-basic-mdx");
@@ -56,3 +63,15 @@ test("test-full-client: test-context-mdx consumes the context after loading", as
   expectContextValue(panels, "demo started");
   expectExportsMessage(panels, "validated exports");
 });
+
+test.each([
+  [undefined, "Please add a query param 'slug' ending with '-mdx' or '-md'"],
+  ["unknown-mdx", "The source file could not found"],
+])(
+  "test-full-client: the API error is displayed for the slug %s",
+  async (slug, message) => {
+    const panels = await renderFullClient(slug);
+
+    expectErrorMessage(panels, message);
+  },
+);

@@ -38,6 +38,18 @@ test("/dynamic-docs lists the pages", async () => {
 });
 
 describe("/dynamic-docs/[slug]", () => {
+  test.each(["unknown", "unknown-mdx"])(
+    "%s: the source is not found",
+    async (slug) => {
+      render(await Post({ params: Promise.resolve({ slug }) }));
+
+      expect(
+        screen.getByText("The source could not found !"),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("table")).toBeNull();
+    },
+  );
+
   test("the loading state is displayed during the navigation", async () => {
     expectLoading(await renderPanels(<Loading />));
   });

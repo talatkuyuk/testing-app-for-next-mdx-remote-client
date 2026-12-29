@@ -12,16 +12,18 @@ import BlockQuote, { default as blockquote } from "./BlockQuote";
 import Admonition, { admonition } from "./Admonition";
 import pre from "./pre";
 
+const DynamicComponent = dynamic(() => import("./dynamic"));
+
 export const mdxComponents: MDXComponents = {
   Toc,
   Button,
   CountButton,
   Hello,
-  Dynamic: dynamic(() => import("./dynamic")),
+  Dynamic: () => <DynamicComponent />,
   strong: (props: React.ComponentPropsWithoutRef<"strong">) => (
     <strong className="custom-strong" {...props} />
   ),
-  wrapper: (props: { children: any }) => {
+  wrapper: (props: { children?: React.ReactNode }) => {
     return <div id="mdx-layout">{props.children}</div>;
   },
   Image, // Image: CustomImage,

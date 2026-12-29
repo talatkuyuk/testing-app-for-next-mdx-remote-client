@@ -5,7 +5,7 @@ import React, { ComponentRef, useRef, useState } from "react";
 import IconContentCopy from "@/components/icons/IconContentCopy";
 import IconDone from "@/components/icons/IconDone";
 
-const pre = (props: React.ComponentPropsWithoutRef<"pre">) => {
+const Pre = (props: React.ComponentPropsWithoutRef<"pre">) => {
   const preRef = useRef<ComponentRef<"pre">>(null);
   const [copied, setCopied] = useState(false);
 
@@ -24,7 +24,7 @@ const pre = (props: React.ComponentPropsWithoutRef<"pre">) => {
     Array.from((code as HTMLElement).querySelectorAll("div.code-line")).forEach(
       (line) => {
         line.innerHTML = line.innerHTML + "\r";
-      }
+      },
     );
 
     void navigator.clipboard.writeText(code.textContent ?? "");
@@ -45,4 +45,4 @@ const pre = (props: React.ComponentPropsWithoutRef<"pre">) => {
   );
 };
 
-export default pre;
+export default Pre;

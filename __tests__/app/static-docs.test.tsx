@@ -3,17 +3,29 @@ import { describe, expect, test } from "vitest";
 
 import StaticDocs from "@/app/static-docs/page";
 import TestBasicLoading from "@/app/static-docs/test-basic/loading";
-import TestBasic from "@/app/static-docs/test-basic/page";
+import TestBasic, {
+  generateMetadata as getTestBasicMetadata,
+} from "@/app/static-docs/test-basic/page";
 import TestErrorLoading from "@/app/static-docs/test-error/loading";
-import TestError from "@/app/static-docs/test-error/page";
+import TestError, {
+  generateMetadata as getTestErrorMetadata,
+} from "@/app/static-docs/test-error/page";
 import TestEsmLoading from "@/app/static-docs/test-esm/loading";
-import TestEsm from "@/app/static-docs/test-esm/page";
+import TestEsm, {
+  generateMetadata as getTestEsmMetadata,
+} from "@/app/static-docs/test-esm/page";
 import TestMarkdownLoading from "@/app/static-docs/test-markdown/loading";
-import TestMarkdown from "@/app/static-docs/test-markdown/page";
+import TestMarkdown, {
+  generateMetadata as getTestMarkdownMetadata,
+} from "@/app/static-docs/test-markdown/page";
 import TestTocLoading from "@/app/static-docs/test-toc/loading";
-import TestToc from "@/app/static-docs/test-toc/page";
+import TestToc, {
+  generateMetadata as getTestTocMetadata,
+} from "@/app/static-docs/test-toc/page";
 import TestToc2Loading from "@/app/static-docs/test-toc2/loading";
-import TestToc2 from "@/app/static-docs/test-toc2/page";
+import TestToc2, {
+  generateMetadata as getTestToc2Metadata,
+} from "@/app/static-docs/test-toc2/page";
 
 import {
   expectBar,
@@ -44,6 +56,17 @@ test("/static-docs lists the pages", async () => {
 });
 
 describe("/static-docs/*", () => {
+  test.each([
+    ["test-basic", getTestBasicMetadata, "Test MDX with Disabling Imports/Exports"],
+    ["test-toc", getTestTocMetadata, "Test MDX with Table Of Contents"],
+    ["test-toc2", getTestToc2Metadata, "Test MDX with Table Of Contents"],
+    ["test-error", getTestErrorMetadata, "Test MDX with Syntax Error"],
+    ["test-esm", getTestEsmMetadata, "Test MDX with Enabling Imports/Exports"],
+    ["test-markdown", getTestMarkdownMetadata, "Test MDX Syntax in Markdown 'md' File"],
+  ])("%s: has its own title", async (_, getMetadata, title) => {
+    expect((await getMetadata()).title).toBe(title);
+  });
+
   test.each([
     ["test-basic", TestBasic, TestBasicLoading],
     ["test-toc", TestToc, TestTocLoading],

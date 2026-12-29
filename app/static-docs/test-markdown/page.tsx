@@ -18,7 +18,7 @@ import MDXRemoteComponent from "@/components/MDXRemoteComponent";
 import LoadingComponent from "@/components/LoadingComponent";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const source = await getSource("test-basic.mdx");
+  const source = await getSource("test-markdown.md");
 
   if (!source)
     return {

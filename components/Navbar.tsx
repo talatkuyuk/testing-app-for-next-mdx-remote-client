@@ -2,26 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
 
 const Navbar = () => {
   const path = usePathname();
-  const [current, setCurrent] = useState<string | null>(null);
+  const current = path === null ? null : path.split("/")[1] || "main";
 
-  useEffect(() => {
-    setCurrent(path?.substring(1) || "main");
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const getStyle = (current_: string | null) => ({
-    textDecoration: current === current_ ? "underline" : "unset",
-    color: current === current_ ? "blue" : "black",
+  const getStyle = (name: string) => ({
+    textDecoration: current === name ? "underline" : "unset",
+    color: current === name ? "blue" : "black",
   });
-
-  const onClick = (current: string | null) => {
-    return () => {
-      setCurrent(current);
-    };
-  };
 
   return (
     <div
@@ -32,45 +21,25 @@ const Navbar = () => {
         marginBottom: "1rem",
       }}
     >
-      <Link href="/" onClick={onClick("main")} style={getStyle("main")}>
+      <Link href="/" style={getStyle("main")}>
         Main
       </Link>
-      <Link
-        href="/static-docs"
-        onClick={onClick("static-docs")}
-        style={getStyle("static-docs")}
-      >
+      <Link href="/static-docs" style={getStyle("static-docs")}>
         Static Docs
       </Link>
-      <Link
-        href="/dynamic-docs"
-        onClick={onClick("dynamic-docs")}
-        style={getStyle("dynamic-docs")}
-      >
+      <Link href="/dynamic-docs" style={getStyle("dynamic-docs")}>
         Dynamic Docs
       </Link>
-      <Link
-        href="/static-blog"
-        onClick={onClick("static-blog")}
-        style={getStyle("static-blog")}
-      >
+      <Link href="/static-blog" style={getStyle("static-blog")}>
         Static Blog
       </Link>
-      <Link
-        href="/dynamic-blog"
-        onClick={onClick("dynamic-blog")}
-        style={getStyle("dynamic-blog")}
-      >
+      <Link href="/dynamic-blog" style={getStyle("dynamic-blog")}>
         Dynamic Blog
       </Link>
-      <Link
-        href="/lazy-blog"
-        onClick={onClick("lazy-blog")}
-        style={getStyle("lazy-blog")}
-      >
+      <Link href="/lazy-blog" style={getStyle("lazy-blog")}>
         Lazy Blog
       </Link>
-      <Link href="/about" onClick={onClick("about")} style={getStyle("about")}>
+      <Link href="/about" style={getStyle("about")}>
         About
       </Link>
     </div>

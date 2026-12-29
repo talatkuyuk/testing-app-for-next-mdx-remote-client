@@ -41,7 +41,7 @@ export function toTitleCase(str: string | undefined) {
 /******************************************************/
 
 export function replaceLastDotWithDash(str: string): string {
-  var lastDotIndex = str.lastIndexOf(".");
+  const lastDotIndex = str.lastIndexOf(".");
   if (lastDotIndex !== -1) {
     return str.slice(0, lastDotIndex) + "-" + str.slice(lastDotIndex + 1);
   }
@@ -51,7 +51,7 @@ export function replaceLastDotWithDash(str: string): string {
 /******************************************************/
 
 export function replaceLastDashWithDot(str: string): string {
-  var lastDotIndex = str.lastIndexOf("-");
+  const lastDotIndex = str.lastIndexOf("-");
   if (lastDotIndex !== -1) {
     return str.slice(0, lastDotIndex) + "." + str.slice(lastDotIndex + 1);
   }

@@ -6,35 +6,32 @@ import type { Panels } from "./renderPanels";
 const BAR_MESSAGE =
   "Imports work, so I am able to say HELLO from imported <Bar /> component.";
 
-const bothPanels = (panels: Panels) =>
-  [
-    ["evaluate", panels.evaluate],
-    ["MDXRemote", panels.mdxRemote],
-  ] as const;
-
-/** the message about the exports is displayed only in the "evaluate" panel */
+/** the message about the exports is displayed only in the left panel */
 export function expectExportsMessage(panels: Panels, message: string) {
   expect(
-    panels.evaluate.querySelector(".left-corner-absolute-note"),
+    panels.left.element.querySelector(".left-corner-absolute-note"),
   ).toHaveTextContent(new RegExp(`^${message}$`));
 }
 
-/** nothing but the loading message is displayed */
+/** the loading message is displayed, but not the content */
 export function expectLoading(panels: Panels) {
-  for (const [name, panel] of bothPanels(panels)) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
     expect(panel.querySelector("#mdx-loading"), name).toBeInTheDocument();
-    expect(panel, name).toHaveTextContent(/^Loading the article\.\.\.$/);
+    expect(panel.querySelector("#mdx-loading"), name).toHaveTextContent(
+      /^Loading the article\.\.\.$/,
+    );
+    expect(panel.querySelector("#mdx-layout"), name).toBeNull();
   }
 }
 
 export function expectNoError(panels: Panels) {
-  for (const [name, panel] of bothPanels(panels)) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
     expect(panel.querySelector("#mdx-error"), name).toBeNull();
   }
 }
 
 export function expectBar(panels: Panels) {
-  for (const [name, panel] of bothPanels(panels)) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
     expect(panel.querySelector(".bar-content"), name).toHaveTextContent(
       BAR_MESSAGE,
     );
@@ -43,7 +40,7 @@ export function expectBar(panels: Panels) {
 
 /** the content is rendered, but the imported component is not */
 export function expectNoBar(panels: Panels) {
-  for (const [name, panel] of bothPanels(panels)) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
     expect(
       within(panel).getByRole("heading", { name: "Section 1" }),
       name,
@@ -53,7 +50,7 @@ export function expectNoBar(panels: Panels) {
 }
 
 export function expectToc(panels: Panels) {
-  for (const [name, panel] of bothPanels(panels)) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
     const toc = within(panel)
       .getByText("VERY SIMPLE TABLE OF CONTENTS")
       .closest("details")!;
@@ -67,7 +64,7 @@ export function expectToc(panels: Panels) {
 
 /** javascript expressions are just text, and React components are stripped out */
 export function expectMarkdown(panels: Panels) {
-  for (const [name, panel] of bothPanels(panels)) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
     expect(
       within(panel).getByRole("heading", { level: 1 }),
       name,
@@ -81,12 +78,53 @@ export function expectMarkdown(panels: Panels) {
 }
 
 export function expectCompileError(panels: Panels) {
-  for (const [name, panel] of bothPanels(panels)) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
     expect(panel.querySelector("#mdx-error"), name).toHaveTextContent(
       "[next-mdx-remote-client] error compiling MDX",
     );
     expect(panel.querySelector("#mdx-source"), name).toHaveTextContent(
       "Test MDX with Syntax Error",
     );
+  }
+}
+
+/** the components are provided by the "MDXProvider", not passed to the panels */
+export function expectProvidedComponents(panels: Panels) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
+    expect(panel.querySelector(".hello-content"), name).toHaveTextContent(
+      "Hello {props.foo} is working.",
+    );
+    expect(
+      within(panel).getByRole("button", { name: "Count: 0" }),
+      name,
+    ).toBeInTheDocument();
+  }
+}
+
+export function expectOuterProviderComponent(panels: Panels) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
+    expect(panel.querySelector(".outer-content"), name).toHaveTextContent(
+      "I am a component coming from outer MDXProvider",
+    );
+  }
+}
+
+export function expectContextValue(panels: Panels, value: string) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
+    expect(panel.querySelector(".demo-context"), name).toHaveTextContent(
+      new RegExp(`^Context Consumer: "${value}"`),
+    );
+  }
+}
+
+export function expectImportError(panels: Panels, moduleName: string) {
+  for (const { name, element: panel } of [panels.left, panels.right]) {
+    expect(panel.querySelector("#mdx-error"), name).toHaveTextContent(
+      moduleName,
+    );
+    expect(
+      panel.querySelector("#mdx-compiled-source"),
+      name,
+    ).toBeInTheDocument();
   }
 }

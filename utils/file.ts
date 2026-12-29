@@ -15,7 +15,7 @@ export const RE = /\.mdx?$/u; // Only .md(x) files
 export const getSourceFromPath = async (
   filename: string
 ): Promise<string | undefined> => {
-  const sourcePath = path.join(process.cwd(), filename);
+  const sourcePath = path.join(/*turbopackIgnore: true*/ process.cwd(), filename);
   if (!fs.existsSync(sourcePath)) return;
   return await fs.promises.readFile(sourcePath, "utf8");
 };

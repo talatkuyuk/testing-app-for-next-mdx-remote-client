@@ -23,9 +23,7 @@ export default function App({ Component, pageProps }: AppProps) {
 
       <Navigation />
       <NavigationLoader />
-      <ErrorBoundary
-        errorComponent={(state) => <ErrorComponent error={state.error} />}
-      >
+      <ErrorBoundary errorComponent={ErrorComponent}>
         <Component {...pageProps} />
       </ErrorBoundary>
     </>

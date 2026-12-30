@@ -122,7 +122,18 @@ describe("/static-blog/*", () => {
   });
 
   test("test-error: the compile error is displayed", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const props = await loadProps(TestError.getStaticProps());
+
+    // the details are logged on the server
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("error compiling MDX"),
+    );
+    consoleError.mockRestore();
+
+    // and the file paths are not sent to the browser
+    expect(JSON.stringify(props)).not.toContain(process.cwd());
+
     const panels = await renderPage(TestError.default, props);
 
     expectCompileError(panels);

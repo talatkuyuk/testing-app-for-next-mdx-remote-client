@@ -13,7 +13,11 @@ import {
   remarkPlugins,
 } from "@/utils/mdx";
 import { getMarkdownFile, getMarkdownFiles } from "@/utils/file";
-import { getRandomInteger, replaceLastDotWithDash } from "@/utils";
+import {
+  getRandomInteger,
+  omitErrorDetails,
+  replaceLastDotWithDash,
+} from "@/utils";
 import DemoStateProvider from "@/contexts/DemoStateProvider";
 import ErrorComponent from "@/components/ErrorComponent";
 import TableResult from "@/components/TableResult";
@@ -111,7 +115,7 @@ export async function getStaticProps({ params }: { params: { slug: string } }) {
 
   return {
     props: {
-      mdxSource,
+      mdxSource: omitErrorDetails(mdxSource),
       data: {
         source, // I pass it for showing in case syntax error
         format, // I pass it for composing a message for validating exports

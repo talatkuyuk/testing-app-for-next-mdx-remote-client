@@ -1,3 +1,4 @@
+import { type SerializeResult } from "next-mdx-remote-client/serialize";
 import { getFrontmatter } from "next-mdx-remote-client/utils";
 
 import { Frontmatter } from "@/types";
@@ -97,4 +98,22 @@ export function validateExports(
     : "invalidated removed exports";
 
   return isExportsDisabled ? proofForNoExports : proofForValidatedExports;
+}
+
+/******************************************************/
+
+/**
+ * The error of "serialize" has "stack" and "cause", which contain the file paths of the server.
+ * Logs the stack on the server, and keeps only "name" and "message" to send to the browser.
+ */
+export function omitErrorDetails(
+  mdxSource: SerializeResult<Frontmatter>
+): SerializeResult<Frontmatter> {
+  if (!("error" in mdxSource)) return mdxSource;
+
+  console.error(mdxSource.error.stack);
+
+  const { name, message } = mdxSource.error;
+
+  return { ...mdxSource, error: { name, message } };
 }

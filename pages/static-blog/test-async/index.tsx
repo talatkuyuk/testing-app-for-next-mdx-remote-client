@@ -12,7 +12,7 @@ import {
 import { recmaPlugins, rehypePlugins, remarkPlugins } from "@/utils/mdx";
 import { mdxComponents as components } from "@/mdxComponents";
 import { getSourceFromPath } from "@/utils/file";
-import { getRandomInteger, validateExports } from "@/utils";
+import { getRandomInteger, omitErrorDetails, validateExports } from "@/utils";
 import { type Frontmatter } from "@/types";
 import ErrorComponent from "@/components/ErrorComponent";
 import TableResult from "@/components/TableResult";
@@ -177,7 +177,7 @@ export async function getStaticProps() {
 
   return {
     props: {
-      mdxSource,
+      mdxSource: omitErrorDetails(mdxSource),
       data: {
         source, // I pass it for showing in case syntax error
         format, // I pass it for composing a message for validating exports

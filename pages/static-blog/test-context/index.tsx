@@ -13,7 +13,11 @@ import {
 } from "@/utils/mdx";
 import DemoStateProvider from "@/contexts/DemoStateProvider";
 import { getSource } from "@/utils/file";
-import { getMarkdownExtension, getRandomInteger } from "@/utils";
+import {
+  getMarkdownExtension,
+  getRandomInteger,
+  omitErrorDetails,
+} from "@/utils";
 import { type Frontmatter } from "@/types";
 import ErrorComponent from "@/components/ErrorComponent";
 import HydrateWithComponents from "@/components/HydrateWithComponents";
@@ -98,7 +102,7 @@ export async function getStaticProps() {
 
   return {
     props: {
-      mdxSource,
+      mdxSource: omitErrorDetails(mdxSource),
       data: {
         source, // I pass it for showing in case syntax error
         format, // I pass it for composing a message for validating exports

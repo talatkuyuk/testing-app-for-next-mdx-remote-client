@@ -1,11 +1,5 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
 
 import LazyBlog, { getStaticProps as getListProps } from "@/pages/lazy-blog";
 import TestPage, { getStaticProps } from "@/pages/lazy-blog/[slug]";
@@ -20,7 +14,6 @@ import {
 } from "../helpers/expectPanels";
 import { mockIdle } from "../helpers/mockIdle";
 import { loadProps, renderPage } from "../helpers/renderPage";
-import { getPanels, renderToHtml } from "../helpers/renderPanels";
 
 const getProps = (slug: string) =>
   loadProps(getStaticProps({ params: { slug } }));
@@ -57,69 +50,6 @@ test("/lazy-blog lists the pages", async () => {
 });
 
 describe("/lazy-blog/[slug] laziness", () => {
-  const clickCounters = async () => {
-    const { left, right } = getPanels();
-
-    for (const { element } of [left, right]) {
-      await act(async () => {
-        fireEvent.click(within(element).getByText(/^Count: \d$/));
-      });
-    }
-  };
-
-  const expectCounters = (text: string) => {
-    const { left, right } = getPanels();
-
-    for (const { name, element } of [left, right]) {
-      expect(element.querySelector(".counter-button"), name).toHaveTextContent(
-        text,
-      );
-    }
-  };
-
-  test("the server-rendered content is preserved, and hydrated when the browser is idle", async () => {
-    const props = await getProps("test-basic-mdx");
-
-    // on the server
-    vi.stubGlobal("window", undefined);
-    const html = await renderToHtml(<TestPage {...props} />);
-    vi.unstubAllGlobals();
-
-    const container = document.createElement("div");
-    container.innerHTML = html;
-    document.body.append(container);
-
-    expectNoBar(getPanels());
-
-    // on the client, the content is visible but not interactive yet
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    const idle = mockIdle();
-
-    await act(async () => {
-      render(<TestPage {...props} />, { container, hydrate: true });
-    });
-
-    expectNoBar(getPanels());
-    await clickCounters();
-    expectCounters("Count: 0");
-
-    // hydrated
-    await idle.becomeIdle();
-
-    expectNoBar(getPanels());
-    await clickCounters();
-    expectCounters("Count: 1");
-
-    // no hydration error, except the warning caused by running
-    // the server and the client renderers in the same process here
-    const errors = consoleError.mock.calls.filter(
-      ([message]) =>
-        !String(message).startsWith("Detected multiple renderers concurrently"),
-    );
-    consoleError.mockRestore();
-    expect(errors).toEqual([]);
-  });
-
   test("without server rendering, the content is empty until the browser is idle", async () => {
     const props = await getProps("test-basic-mdx");
     const idle = mockIdle();

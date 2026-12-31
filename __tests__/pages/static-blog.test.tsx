@@ -7,6 +7,7 @@ import * as TestAsync from "@/pages/static-blog/test-async";
 import * as TestBasic from "@/pages/static-blog/test-basic";
 import * as TestContext from "@/pages/static-blog/test-context";
 import * as TestError from "@/pages/static-blog/test-error";
+import * as TestErrorPath from "@/pages/static-blog/test-error-path";
 import * as TestMarkdown from "@/pages/static-blog/test-markdown";
 import * as TestProvider from "@/pages/static-blog/test-provider";
 import * as TestProviderOuter from "@/pages/static-blog/test-provider-outer";
@@ -44,6 +45,7 @@ test("/static-blog lists the pages", () => {
     "/static-blog/test-provider",
     "/static-blog/test-provider-outer",
     "/static-blog/test-error",
+    "/static-blog/test-error-path",
     "/static-blog/test-toc",
     "/static-blog/test-toc2",
     "/static-blog/test-full-client?slug=test-basic-mdx",
@@ -137,6 +139,23 @@ describe("/static-blog/*", () => {
     const panels = await renderPage(TestError.default, props);
 
     expectCompileError(panels);
+  });
+
+  test("test-error-path: the compile error has the file name", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const props = await loadProps(TestErrorPath.getStaticProps());
+
+    // also in the log of the server
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(
+        "error compiling MDX in data/test-error-compile.mdx:",
+      ),
+    );
+    consoleError.mockRestore();
+
+    const panels = await renderPage(TestErrorPath.default, props);
+
+    expectCompileError(panels, "data/test-error-compile.mdx");
   });
 
   // It is experimental, "import" in the mdx doesn't work on the client in the pages directory

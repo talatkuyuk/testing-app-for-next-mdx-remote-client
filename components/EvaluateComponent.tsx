@@ -9,6 +9,7 @@ import { mdxComponents as components } from "@/mdxComponents";
 
 type Props = {
   source?: string;
+  path?: string; // for showing the file name in the error message
   format: "md" | "mdx";
   options: EvaluateOptions;
 };
@@ -17,7 +18,7 @@ type Props = {
  * It is designed for showing mdx export support,
  * so it is a little overcomplicated, but you don't need do the same
  */
-const EvaluateComponent = async ({ source, format, options }: Props) => {
+const EvaluateComponent = async ({ source, path, format, options }: Props) => {
   if (!source)
     return (
       <>
@@ -31,7 +32,7 @@ const EvaluateComponent = async ({ source, format, options }: Props) => {
     );
 
   const { content, mod, frontmatter, error } = await evaluate<Frontmatter>({
-    source,
+    source: path ? { value: source, path } : source,
     options,
     components,
   });

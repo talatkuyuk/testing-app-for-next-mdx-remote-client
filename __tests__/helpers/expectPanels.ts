@@ -77,10 +77,14 @@ export function expectMarkdown(panels: Panels) {
   }
 }
 
-export function expectCompileError(panels: Panels) {
+/** the message has the file name only if the path is given with the source */
+export function expectCompileError(panels: Panels, path?: string) {
+  const file = path ? ` in ${path}` : "";
+  const message = `[next-mdx-remote-client] error compiling MDX${file}:`;
+
   for (const { name, element: panel } of [panels.left, panels.right]) {
     expect(panel.querySelector("#mdx-error"), name).toHaveTextContent(
-      "[next-mdx-remote-client] error compiling MDX",
+      message,
     );
     expect(panel.querySelector("#mdx-source"), name).toHaveTextContent(
       "Test MDX with Syntax Error",

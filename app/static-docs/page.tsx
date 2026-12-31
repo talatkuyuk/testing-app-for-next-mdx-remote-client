@@ -40,6 +40,13 @@ export default async function Docs() {
         </li>
         <li>
           👉{" "}
+          <Link href="/static-docs/test-error-path">
+            Test MDX Syntax Error with File Name
+          </Link>{" "}
+          <span>(Author: errorr)</span>
+        </li>
+        <li>
+          👉{" "}
           <Link href="/static-docs/test-esm">
             Test Including Imports/Exports
           </Link>{" "}

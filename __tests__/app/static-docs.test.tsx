@@ -10,6 +10,10 @@ import TestErrorLoading from "@/app/static-docs/test-error/loading";
 import TestError, {
   generateMetadata as getTestErrorMetadata,
 } from "@/app/static-docs/test-error/page";
+import TestErrorPathLoading from "@/app/static-docs/test-error-path/loading";
+import TestErrorPath, {
+  generateMetadata as getTestErrorPathMetadata,
+} from "@/app/static-docs/test-error-path/page";
 import TestEsmLoading from "@/app/static-docs/test-esm/loading";
 import TestEsm, {
   generateMetadata as getTestEsmMetadata,
@@ -50,6 +54,7 @@ test("/static-docs lists the pages", async () => {
     "/static-docs/test-toc",
     "/static-docs/test-toc2",
     "/static-docs/test-error",
+    "/static-docs/test-error-path",
     "/static-docs/test-esm",
     "/static-docs/test-markdown",
   ]);
@@ -61,6 +66,7 @@ describe("/static-docs/*", () => {
     ["test-toc", getTestTocMetadata, "Test MDX with Table Of Contents"],
     ["test-toc2", getTestToc2Metadata, "Test MDX with Table Of Contents"],
     ["test-error", getTestErrorMetadata, "Test MDX with Syntax Error"],
+    ["test-error-path", getTestErrorPathMetadata, "Test MDX with Syntax Error"],
     ["test-esm", getTestEsmMetadata, "Test MDX with Enabling Imports/Exports"],
     ["test-markdown", getTestMarkdownMetadata, "Test MDX Syntax in Markdown 'md' File"],
   ])("%s: has its own title", async (_, getMetadata, title) => {
@@ -72,6 +78,7 @@ describe("/static-docs/*", () => {
     ["test-toc", TestToc, TestTocLoading],
     ["test-toc2", TestToc2, TestToc2Loading],
     ["test-error", TestError, TestErrorLoading],
+    ["test-error-path", TestErrorPath, TestErrorPathLoading],
     ["test-esm", TestEsm, TestEsmLoading],
     ["test-markdown", TestMarkdown, TestMarkdownLoading],
   ])("%s: the loading state is displayed first", async (_, Page, Loading) => {
@@ -121,5 +128,11 @@ describe("/static-docs/*", () => {
     const panels = await renderPanels(<TestError />);
 
     expectCompileError(panels);
+  });
+
+  test("test-error-path: the compile error has the file name", async () => {
+    const panels = await renderPanels(<TestErrorPath />);
+
+    expectCompileError(panels, "data/test-error-compile.mdx");
   });
 });

@@ -38,6 +38,13 @@ export default function StaticBlog() {
           </li>
           <li>
             👉{" "}
+            <Link href="/static-blog/test-error-path">
+              Test Error with File Name
+            </Link>{" "}
+            <span>(Author: errorr)</span>
+          </li>
+          <li>
+            👉{" "}
             <Link href="/static-blog/test-toc">
               Test Basic with Toc (Method-1)
             </Link>{" "}

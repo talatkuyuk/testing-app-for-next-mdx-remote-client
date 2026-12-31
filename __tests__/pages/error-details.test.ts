@@ -7,6 +7,7 @@ import * as TestAsync from "@/pages/static-blog/test-async";
 import * as TestBasic from "@/pages/static-blog/test-basic";
 import * as TestContext from "@/pages/static-blog/test-context";
 import * as TestError from "@/pages/static-blog/test-error";
+import * as TestErrorPath from "@/pages/static-blog/test-error-path";
 import * as TestMarkdown from "@/pages/static-blog/test-markdown";
 import * as TestProvider from "@/pages/static-blog/test-provider";
 import * as TestProviderOuter from "@/pages/static-blog/test-provider-outer";
@@ -50,6 +51,7 @@ test.each<[string, () => Promise<{ props: object }>]>([
   ["static-blog/test-basic", TestBasic.getStaticProps],
   ["static-blog/test-context", TestContext.getStaticProps],
   ["static-blog/test-error", TestError.getStaticProps],
+  ["static-blog/test-error-path", TestErrorPath.getStaticProps],
   ["static-blog/test-markdown", TestMarkdown.getStaticProps],
   ["static-blog/test-provider", TestProvider.getStaticProps],
   ["static-blog/test-provider-outer", TestProviderOuter.getStaticProps],

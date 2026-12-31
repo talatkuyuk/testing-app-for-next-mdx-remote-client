@@ -7,11 +7,12 @@ import SourceComponent from "./SourceComponent";
 
 type Props = {
   source?: string;
+  path?: string; // for showing the file name in the error message
   format: "md" | "mdx";
   options: MDXRemoteOptions;
 };
 
-const MDXRemoteComponent = ({ source, format, options }: Props) => {
+const MDXRemoteComponent = ({ source, path, format, options }: Props) => {
   if (!source)
     return (
       <>
@@ -36,7 +37,7 @@ const MDXRemoteComponent = ({ source, format, options }: Props) => {
   return (
     <>
       <MDXRemote
-        source={source}
+        source={path ? { value: source, path } : source}
         options={options}
         components={components}
         onError={onError} // Some errors couldn't be catched, you should use an error boundary

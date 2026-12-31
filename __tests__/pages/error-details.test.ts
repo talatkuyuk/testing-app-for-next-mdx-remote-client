@@ -19,6 +19,7 @@ import { loadProps } from "../helpers/renderPage";
 vi.mock("next-mdx-remote-client/serialize", () => ({ serialize: vi.fn() }));
 
 const STACK = "Error: compile error\n    at /server/path/file.js:1:1";
+const CAUSE_STACK = "Error: cause\n    at /server/path/plugin.js:1:1";
 
 const consoleError = vi.spyOn(console, "error");
 
@@ -31,7 +32,7 @@ beforeEach(() => {
       name: "Error",
       message: "compile error",
       stack: STACK,
-      cause: { name: "Error", message: "cause", stack: STACK },
+      cause: { name: "Error", message: "cause", stack: CAUSE_STACK },
     },
   });
 });
@@ -65,7 +66,24 @@ test.each<[string, () => Promise<{ props: object }>]>([
       error: { name: "Error", message: "compile error" },
     });
 
-    // the stack is still available on the server
-    expect(consoleError).toHaveBeenCalledExactlyOnceWith(STACK);
+    // the message and the place in the plugin are still available on the server
+    expect(consoleError.mock.calls).toEqual([["compile error"], [CAUSE_STACK]]);
   },
 );
+
+test("only the message is logged for a syntax error in the MDX", async () => {
+  vi.mocked(serialize).mockResolvedValue({
+    frontmatter: { title: "Title" },
+    scope: {},
+    error: {
+      name: "Error",
+      message: "compile error",
+      stack: STACK,
+      cause: { name: "1:1", message: "cause", stack: "" },
+    },
+  });
+
+  await loadProps(TestError.getStaticProps());
+
+  expect(consoleError.mock.calls).toEqual([["compile error"]]);
+});

@@ -104,16 +104,21 @@ export function validateExports(
 
 /**
  * The error of "serialize" has "stack" and "cause", which contain the file paths of the server.
- * Logs the stack on the server, and keeps only "name" and "message" to send to the browser.
+ * Logs the error on the server, and keeps only "name" and "message" to send to the browser.
  */
 export function omitErrorDetails(
   mdxSource: SerializeResult<Frontmatter>
 ): SerializeResult<Frontmatter> {
   if (!("error" in mdxSource)) return mdxSource;
 
-  console.error(mdxSource.error.stack);
+  const { name, message, cause } = mdxSource.error;
 
-  const { name, message } = mdxSource.error;
+  console.error(message);
+
+  // it is empty for a syntax error in the MDX; it shows the place in the plugin if a plugin throws
+  if (cause instanceof Object && "stack" in cause && cause.stack) {
+    console.error(cause.stack);
+  }
 
   return { ...mdxSource, error: { name, message } };
 }

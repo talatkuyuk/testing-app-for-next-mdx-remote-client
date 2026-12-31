@@ -116,7 +116,13 @@ export function omitErrorDetails(
   console.error(message);
 
   // it is empty for a syntax error in the MDX; it shows the place in the plugin if a plugin throws
-  if (cause instanceof Object && "stack" in cause && cause.stack) {
+  // for an invalid frontmatter, it shows only the files of the "yaml" package
+  if (
+    cause instanceof Object &&
+    "stack" in cause &&
+    cause.stack &&
+    !("name" in cause && cause.name === "YAMLParseError")
+  ) {
     console.error(cause.stack);
   }
 

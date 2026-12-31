@@ -71,7 +71,13 @@ test.each<[string, () => Promise<{ props: object }>]>([
   },
 );
 
-test("only the message is logged for a syntax error in the MDX", async () => {
+test.each([
+  ["a syntax error in the MDX", { name: "1:1", message: "cause", stack: "" }],
+  [
+    "an invalid frontmatter",
+    { name: "YAMLParseError", message: "cause", stack: CAUSE_STACK },
+  ],
+])("only the message is logged for %s", async (_, cause) => {
   vi.mocked(serialize).mockResolvedValue({
     frontmatter: { title: "Title" },
     scope: {},
@@ -79,7 +85,7 @@ test("only the message is logged for a syntax error in the MDX", async () => {
       name: "Error",
       message: "compile error",
       stack: STACK,
-      cause: { name: "1:1", message: "cause", stack: "" },
+      cause,
     },
   });
 
